@@ -29,7 +29,7 @@ Transaction {
   txnFlag txnStrings? tagsLinks? PostingBlock?
 }
 
-txnFlag { TxnKeyword | TxnFlag ~txn }
+txnFlag { TxnKeyword | TxnFlag }
 txnStrings { String String? }
 tagsLinks { (Tag | Link)+ }
 
@@ -41,7 +41,7 @@ Posting {
 
 TransactionMetadata { Indent MetadataKey ":" metadataValue }
 
-postingAmount { Amount ~amount CostSpec? PriceAnnotation? }
+postingAmount { Amount CostSpec? PriceAnnotation? }
 
 Amount { numberExpr Currency }
 
@@ -230,16 +230,12 @@ OrgHeader {
 
   @precedence { Account, BooleanValue, TxnFlag, Currency }
   @precedence { TxnKeyword, identifier }
-  @precedence { "{{", "{" }
   @precedence { "}}", "}" }
-  @precedence { "@@", "@" }
   @precedence { Indent, newline, space }
-  @precedence { OrgMarker, ArithMult }
-  @precedence { ArithOp, ArithMult }
   @precedence { Date, Number }
 }
 
-kw<term> { @specialize[@name={term}]<identifier, term> ~directive }
+kw<term> { @specialize[@name={term}]<identifier, term> }
 
 @precedence {
   arith @left
@@ -250,5 +246,3 @@ kw<term> { @specialize[@name={term}]<identifier, term> ~directive }
 @external propSource beancountHighlighting from "./highlight.js"
 @external propSource beancountFolding from "./highlight.js"
 @external propSource beancountIndentation from "./highlight.js"
-
-@detectDelim
