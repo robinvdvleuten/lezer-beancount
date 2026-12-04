@@ -18,8 +18,7 @@ export const beancountHighlighting = styleTags({
   Tag: t.tagName,
   Link: t.link,
 
-  "open close balance pad note document event price commodity query custom": t.keyword,
-  "option include plugin pushtag poptag": t.keyword,
+  Keyword: t.keyword,
 
   MetadataKey: t.propertyName,
   identifier: t.name,
