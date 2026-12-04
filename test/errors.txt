@@ -32,3 +32,60 @@ File(DatedDirective(Date,Transaction(TxnFlag,String,PostingBlock(Posting(Indent,
 ==>
 
 File(DatedDirective(Date,Transaction(TxnFlag)))
+
+# Directive missing its account
+
+2024-01-01 open
+
+==>
+
+File(DatedDirective(Date,Open(open,⚠)))
+
+# Balance missing its number
+
+2024-01-01 balance Assets:Bank USD
+
+==>
+
+File(DatedDirective(Date,Balance(balance,Account,⚠,Currency)))
+
+# Metadata missing its colon
+
+2024-01-01 open Assets:Bank
+  key "x"
+
+==>
+
+File(DatedDirective(Date,Open(open,Account,MetadataBlock(
+  DirectiveMetadata(Indent,MetadataKey,⚠,String)))))
+
+# Unclosed cost recovers at the next directive
+
+2024-01-01 *
+  Assets:Bank 10 USD {10 USD
+2024-01-02 close Assets:Bank
+
+==>
+
+File(
+  DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
+    Posting(Indent,Account,Amount(Number,Currency),CostSpec("{",Amount(Number,Currency),⚠))))),
+  DatedDirective(Date,Close(close,Account)))
+
+# Unterminated string recovers at the next directive
+
+2024-01-01 * "x
+2024-01-02 close Assets:Bank
+
+==>
+
+File(DatedDirective(Date,Transaction(TxnFlag,⚠)),DatedDirective(Date,Close(close,Account)))
+
+# Unknown line recovers at the next directive
+
+garbage
+2024-01-02 close Assets:Bank
+
+==>
+
+File(⚠,DatedDirective(Date,Close(close,Account)))
