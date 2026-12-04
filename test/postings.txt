@@ -58,17 +58,35 @@ File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
   Posting(Indent,Account,Amount(Number,Currency),CostSpec(Amount(Number,Currency),String)),
   Posting(Indent,Account)))))
 
-# Posting with lot label match
+# Posting with compound cost
 
 2024-01-01 *
-  Assets:Stock -10 AAPL {# "lot1"}
+  Assets:Stock 10 AAPL {45.23 # 9.95 USD}
+  Assets:Stock 10 AAPL {# 9.95 USD}
   Assets:Cash
 
 ==>
 
 File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
-  Posting(Indent,Account,Amount(Number,Currency),CostSpec(LotLabel(String))),
+  Posting(Indent,Account,Amount(Number,Currency),CostSpec(Number,CostTotal,Number,Currency)),
+  Posting(Indent,Account,Amount(Number,Currency),CostSpec(CostTotal,Number,Currency)),
   Posting(Indent,Account)))))
+
+# Posting with incomplete amounts
+
+2024-01-01 *
+  Assets:Stock HOOL {10 USD}
+  Assets:Euros 100 EUR @ USD
+  Assets:Cash {5 USD}
+  Assets:Bank USD
+
+==>
+
+File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
+  Posting(Indent,Account,Currency,CostSpec(Amount(Number,Currency))),
+  Posting(Indent,Account,Amount(Number,Currency),PriceAnnotation(PriceOp,Currency)),
+  Posting(Indent,Account,CostSpec(Amount(Number,Currency))),
+  Posting(Indent,Account,Currency)))))
 
 # Posting with per-unit price
 
@@ -106,16 +124,18 @@ File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
   Posting(Indent,Account,Amount(Number,Currency),CostSpec(Amount(Number,Currency)),PriceAnnotation(PriceOp,Amount(Number,Currency))),
   Posting(Indent,Account)))))
 
-# Posting with tags
+# Tags and links on a line before the postings
 
-2024-01-01 *
-  Expenses:Food 10 USD #lunch
+2024-01-01 * "x" #trip
+  #lunch ^receipt
+  Expenses:Food 10 USD
   Assets:Cash
 
 ==>
 
-File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
-  Posting(Indent,Account,Amount(Number,Currency),Tag),
+File(DatedDirective(Date,Transaction(TxnFlag,String,Tag,PostingBlock(
+  TransactionTags(Indent,Tag,Link),
+  Posting(Indent,Account,Amount(Number,Currency)),
   Posting(Indent,Account)))))
 
 
@@ -145,13 +165,11 @@ File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
 
 File(
   DatedDirective(Date,Transaction(TxnFlag,LineComment,PostingBlock(
-    Posting(Indent,Account,Amount(Number,Currency)),
-    LineComment,
-    Posting(Indent,Account)))),
-  LineComment,
+    Posting(Indent,Account,Amount(Number,Currency),LineComment),
+    Posting(Indent,Account,LineComment)))),
   DatedDirective(Date,Close(close,Account)))
 
-# Whitespace-only line between postings
+# Whitespace-only line ends the postings
 
 2024-01-01 *
   Assets:Bank -10 USD
@@ -161,5 +179,5 @@ File(
 ==>
 
 File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
-  Posting(Indent,Account,Amount(Number,Currency)),
-  Posting(Indent,Account)))))
+  Posting(Indent,Account,Amount(Number,Currency))))),
+  ⚠(Indent),⚠(Account))

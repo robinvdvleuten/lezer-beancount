@@ -47,7 +47,7 @@ File(DatedDirective(Date,Open(open,⚠)))
 
 ==>
 
-File(DatedDirective(Date,Balance(balance,Account,⚠,Currency)))
+File(DatedDirective(Date,Balance(balance,Account,Number(⚠),Currency)))
 
 # Metadata missing its colon
 

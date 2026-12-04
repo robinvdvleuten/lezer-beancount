@@ -2,9 +2,9 @@
 // the lines with error nodes must be the lines go-beancount's parser reports
 // syntax errors on (test/corpus/verdicts.json, see scripts/corpus).
 //
-// Files that do not agree yet are listed in corpus-known-failures.list. A
-// listed file that agrees fails the suite until it is taken off the list.
-// UPDATE_KNOWN_FAILURES=1 rewrites the list from the current results.
+// Files that do not agree are listed in corpus-known-failures.list, by
+// cause. A listed file that agrees fails the suite until it is taken off
+// the list. UPDATE_KNOWN_FAILURES=1 rewrites the list from the results.
 
 import * as fs from "node:fs"
 import * as path from "node:path"
@@ -47,8 +47,13 @@ for (let [name, expected] of Object.entries(files)) {
 }
 
 if (process.env.UPDATE_KNOWN_FAILURES) {
-  let header = fs.readFileSync(knownFile, "utf8").split("\n").filter(l => l.startsWith("#"))
-  fs.writeFileSync(knownFile, [...header, ...failing].join("\n") + "\n")
+  // Keeps the list's groups: drops the files that agree now, and adds new
+  // failures at the end, to be sorted into a group by hand.
+  let lines = fs.readFileSync(knownFile, "utf8").trimEnd().split("\n")
+  let kept = lines.filter(l => !l || l.startsWith("#") || failing.includes(l))
+  let added = failing.filter(name => !known.has(name))
+  if (added.length) kept.push("", "# Unsorted", ...added)
+  fs.writeFileSync(knownFile, kept.join("\n") + "\n")
   console.log(`corpus: ${failing.length}/${Object.keys(files).length} files listed as known failures`)
 } else {
   test.run()

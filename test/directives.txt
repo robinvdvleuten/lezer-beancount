@@ -108,5 +108,5 @@ File(DatedDirective(Date,Custom(custom,String,String)))
 
 ==>
 
-File(DatedDirective(Date,Custom(custom,String,Account,Number,Currency)))
+File(DatedDirective(Date,Custom(custom,String,Account,Amount(Number,Currency))))
 

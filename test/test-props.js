@@ -29,6 +29,8 @@ include "a.beancount"
 plugin "p"
 pushtag #trip
 poptag #trip
+pushmeta key: "x"
+popmeta key:
 2024-01-01 open Assets:A
 2024-01-01 close Assets:A
 2024-01-01 balance Assets:A 1 USD
@@ -49,7 +51,7 @@ poptag #trip
 test("a transaction is highlighted by token kind", () => {
   let doc = `* Heading
 2024-01-01 * "Payee" #tag ^link
-  Assets:Cash -1,000.50 USD {10 USD, #} @@ (1 + 2) EUR ; note
+  Assets:Cash -1,000.50 USD {10 # 5 USD} @@ (1 + 2) EUR ; note
   key: TRUE
   Assets:Stock 1 HOOL {*} @ 2 USD
 2024-01-01 txn
@@ -57,8 +59,8 @@ test("a transaction is highlighted by token kind", () => {
   assert.equal(highlight(doc), [
     "* Heading:heading",
     "2024-01-01:literal", "*:modifier", "\"Payee\":string", "#tag:tag", "^link:link",
-    "Assets:Cash:account", "-1,000.50:number", "USD:unit", "{:brace", "10:number", "USD:unit",
-    ",:separator", "#:special", "}:brace", "@@:operator", "(:paren", "1:number", "+:arith",
+    "Assets:Cash:account", "-1,000.50:number", "USD:unit", "{:brace", "10:number", "#:special",
+    "5:number", "USD:unit", "}:brace", "@@:operator", "(:paren", "1:number", "+:arith",
     "2:number", "):paren", "EUR:unit", "; note:comment",
     "key:property", "::punctuation", "TRUE:bool",
     "Assets:Stock:account", "1:number", "HOOL:unit", "{:brace", "*:special", "}:brace", "@:operator",

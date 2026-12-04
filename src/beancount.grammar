@@ -1,15 +1,22 @@
 // Reference: https://beancount.github.io/docs/beancount_language_syntax.html
+// test/corpus holds this grammar to go-beancount's parser, which follows
+// Beancount's own lexer and grammar.
 
-@top File { item* }
+// Beancount is line-based: a directive's header holds one line, its body
+// the indented lines after it up to the next blank or unindented one. So
+// each line ends in a token (lineEnd, see tokens.js); line breaks are no
+// whitespace.
+@top File { (item | eol)* }
 
 item {
   DatedDirective |
-  UndatedDirective |
-  OrgHeader
+  (UndatedDirective | OrgHeader) lineEnd
 }
 
+lineEnd { eol | eof }
+
 DatedDirective {
-  Date (
+  LineDate (
     Transaction |
     Open |
     Close |
@@ -26,109 +33,136 @@ DatedDirective {
 }
 
 Transaction {
-  txnFlag txnStrings? tagsLinks? PostingBlock?
+  txnFlag txnStrings? tagsLinks? lineEnd PostingBlock?
 }
 
 txnFlag { TxnKeyword | TxnFlag }
 txnStrings { String String? }
 tagsLinks { (Tag | Link)+ }
 
-PostingBlock { (Posting | TransactionMetadata)+ }
+// Metadata and tags-and-links lines come before the first posting; after
+// it, a metadata line belongs to the posting above it.
+PostingBlock {
+  headerLine* Posting (Posting | TransactionMetadata)* |
+  headerLine+
+}
+
+headerLine { TransactionMetadata | TransactionTags }
+
+TransactionTags { Indent tagsLinks lineEnd }
 
 Posting {
-  Indent TxnFlag? Account postingAmount? tagsLinks?
+  Indent TxnFlag? Account postingAmount? lineEnd
 }
 
 TransactionMetadata { metadataLine }
 
-postingAmount { Amount CostSpec? PriceAnnotation? }
+// Beancount infers what a posting leaves out: its number, its currency,
+// its whole units, or the parts of its cost and price.
+postingAmount {
+  units CostSpec? PriceAnnotation? |
+  CostSpec PriceAnnotation? |
+  PriceAnnotation
+}
+
+units { Amount | numberExpr | Currency }
 
 Amount { numberExpr Currency }
+
+// A minus sign before a number is part of it; any other sign is a unary
+// operator.
+Number { "-" !sign number | number }
 
 numberExpr {
   Number |
   "(" numberExpr ")" |
-  numberExpr !arith ArithOp numberExpr
+  numberExpr !add AddOp numberExpr |
+  numberExpr !mul MulOp numberExpr |
+  AddOp !unary numberExpr
 }
 
+AddOp[@name=ArithOp] { "+" | "-" }
+MulOp[@name=ArithOp] { "*" | "/" }
+
+// A total cost, {{...}}, has no compound amount.
 CostSpec {
-  "{" costSpecContents? "}" |
-  "{{" costSpecContents? "}}"
+  "{" commaSep<costSpecItem | compoundCost>? "}" |
+  "{{" commaSep<costSpecItem>? "}}"
 }
 
-costSpecContents {
-  costSpecItem ("," costSpecItem)*
-}
+commaSep<item> { item ("," item)* }
 
 costSpecItem {
-  Amount |
+  units |
   Date |
   String |
-  LotLabel |
   CostMerge
 }
 
-LotLabel { "#" String? }
-CostMerge { ArithMult }
+compoundCost { numberExpr? CostTotal numberExpr? Currency }
+
+// The "#" of a compound cost, {per-unit # total CUR}.
+CostTotal { "#" }
+CostMerge { "*" }
 
 PriceAnnotation {
-  PriceOp Amount
+  PriceOp units?
 }
 
 PriceOp { "@" | "@@" }
 
 Open {
-  kw<"open"> Account currencyList? bookingMethod? MetadataBlock?
+  kw<"open"> Account currencyList? bookingMethod? lineEnd MetadataBlock?
 }
 
 currencyList { Currency ("," Currency)* }
 bookingMethod { String }
 
 Close {
-  kw<"close"> Account MetadataBlock?
+  kw<"close"> Account lineEnd MetadataBlock?
 }
 
 Balance {
-  kw<"balance"> Account balanceAmount MetadataBlock?
+  kw<"balance"> Account balanceAmount lineEnd MetadataBlock?
 }
 
-balanceAmount { Number tolerance? Currency }
-tolerance { "~" Number }
+balanceAmount { numberExpr tolerance? Currency }
+tolerance { "~" numberExpr }
 
 Pad {
-  kw<"pad"> Account Account MetadataBlock?
+  kw<"pad"> Account Account lineEnd MetadataBlock?
 }
 
 Note {
-  kw<"note"> Account String MetadataBlock?
+  kw<"note"> Account String tagsLinks? lineEnd MetadataBlock?
 }
 
 Document {
-  kw<"document"> Account String tagsLinks? MetadataBlock?
+  kw<"document"> Account String tagsLinks? lineEnd MetadataBlock?
 }
 
 Event {
-  kw<"event"> String String MetadataBlock?
+  kw<"event"> String String lineEnd MetadataBlock?
 }
 
 Price {
-  kw<"price"> Currency Amount MetadataBlock?
+  kw<"price"> Currency Amount lineEnd MetadataBlock?
 }
 
 Commodity {
-  kw<"commodity"> Currency MetadataBlock?
+  kw<"commodity"> Currency lineEnd MetadataBlock?
 }
 
 Query {
-  kw<"query"> String String MetadataBlock?
+  kw<"query"> String String lineEnd MetadataBlock?
 }
 
 Custom {
-  kw<"custom"> String customValue* MetadataBlock?
+  kw<"custom"> String customValue* lineEnd MetadataBlock?
 }
 
 customValue {
-  String | Number | Account | Currency | BooleanValue
+  String | Date | BooleanValue | Account | numberExpr | Amount
 }
 
 MetadataBlock { DirectiveMetadata+ }
@@ -139,7 +173,9 @@ UndatedDirective {
   Include |
   Plugin |
   Pushtag |
-  Poptag
+  Poptag |
+  Pushmeta |
+  Popmeta
 }
 
 Option {
@@ -162,75 +198,84 @@ Poptag {
   kw<"poptag"> Tag
 }
 
-metadataLine { Indent MetadataKey ":" metadataValue }
+Pushmeta {
+  kw<"pushmeta"> MetadataKey ":" metadataValue?
+}
+
+Popmeta {
+  kw<"popmeta"> MetadataKey ":"
+}
+
+metadataLine { Indent MetadataKey ":" metadataValue? lineEnd }
 
 MetadataKey { identifier }
 
 metadataValue {
   String |
-  Number |
+  numberExpr |
+  Amount |
   Account |
   Currency |
   Date |
   Tag |
-  BooleanValue
+  BooleanValue |
+  NullValue
 }
 
 OrgHeader {
   OrgMarker
 }
 
-@external tokens indent from "./tokens.js" { Indent }
+@external tokens lineBreak from "./tokens.js" { Indent, eol, eof, commentBreak }
+
+@external tokens numbers from "./tokens.js" { LineDate[@name=Date], Date, number }
+
+@external tokens orgLine from "./tokens.js" { OrgMarker }
 
 @tokens {
-  Date { @digit @digit @digit @digit "-" @digit @digit "-" @digit @digit }
+  // A string may span lines, but a backslash escapes no line break.
+  String[isolate] { '"' (![\\"] | "\\" ![\n])* '"' }
 
-  Number {
-    "-"? @digit (@digit | ",")* ("." @digit+)?
-  }
-
-  String[isolate] { '"' char* '"' }
-  char { $[\u{20}\u{21}\u{23}-\u{5b}\u{5d}-\u{10ffff}] | "\\" esc }
-  esc { $["\\\/bfnrt] | "u" hex hex hex hex | "\n" }
-  hex { $[0-9a-fA-F] }
+  nonAscii { $[\u{80}-\u{10ffff}] }
 
   Account {
     ("Assets" | "Liabilities" | "Equity" | "Income" | "Expenses")
     (":" accountSegment)+
   }
-  accountSegment { $[A-Z0-9] $[A-Za-z0-9\-]* }
+  accountSegment { ($[A-Z0-9] | nonAscii) ($[A-Za-z0-9\-] | nonAscii)* }
 
-  Currency { $[A-Z] $[A-Z0-9'._\-]* }
+  Currency {
+    $[A-Z] currencyRest? |
+    "/" $[A-Z0-9'._\-]* $[A-Z] currencyRest?
+  }
+  currencyRest { $[A-Z0-9'._\-]* $[A-Z0-9] }
 
-  TxnFlag { "*" | "!" | $[A-Z] }
+  TxnFlag { $[*!&?%#] | $[A-Z] }
 
   Tag { "#" tagLinkName }
 
   Link { "^" tagLinkName }
 
-  tagLinkName { $[a-zA-Z0-9] $[a-zA-Z0-9\-_]* }
+  tagLinkName { $[a-zA-Z0-9\-_./]+ }
 
-  identifier { $[a-z] $[a-z0-9\-_]* }
+  // A metadata key or keyword: Beancount has no one-letter key.
+  identifier { $[a-z] $[a-zA-Z0-9\-_]+ }
 
   BooleanValue { "TRUE" | "FALSE" }
 
-  ArithOp { "+" | "-" | "/" | "*" }
-
-  OrgMarker[isolate] { "*"+ $[ \t] ![\n]* }
+  NullValue { "NULL" }
 
   LineComment[isolate] { ";" ![\n]* }
 
-  space { $[ \t]+ }
-
-  newline { $[\n\r]+ }
-
-  ArithMult { "*" }
+  // A lone carriage return is whitespace to Beancount, as to tokens.js.
+  space { $[ \t\r]+ }
 
   "{" "}" "{{" "}}" "(" ")" "," ":" "~" "@" "@@"
 
-  @precedence { Account, BooleanValue, TxnFlag, Currency }
+  // TxnFlag and Currency never meet, so neither outranks the other.
+  @precedence { Account, BooleanValue, NullValue, Currency, "/" }
+  @precedence { Account, Tag, TxnFlag }
   @precedence { "}}", "}" }
-  @precedence { Date, Number }
 }
 
 TxnKeyword { @extend<identifier, "txn"> }
@@ -238,10 +283,13 @@ TxnKeyword { @extend<identifier, "txn"> }
 kw<term> { @extend[@name={term},group=Keyword]<identifier, term> }
 
 @precedence {
-  arith @left
+  sign,
+  unary,
+  mul @left,
+  add @left
 }
 
-@skip { space | newline | LineComment }
+@skip { space | commentBreak | LineComment }
 
 @external propSource beancountHighlighting from "./props.js"
 @external propSource beancountFolding from "./props.js"
