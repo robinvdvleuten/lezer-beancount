@@ -36,7 +36,7 @@ tagsLinks { (Tag | Link)+ }
 PostingBlock { (Posting | TransactionMetadata)+ }
 
 Posting {
-  Indent Account postingAmount? tagsLinks?
+  Indent TxnFlag? Account postingAmount? tagsLinks?
 }
 
 TransactionMetadata { metadataLine }

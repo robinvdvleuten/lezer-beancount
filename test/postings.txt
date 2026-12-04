@@ -119,6 +119,18 @@ File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
   Posting(Indent,Account)))))
 
 
+# Posting with flag
+
+2024-01-01 *
+  ! Assets:Bank -10 USD
+  * Expenses:Food 10 USD
+
+==>
+
+File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
+  Posting(Indent,TxnFlag,Account,Amount(Number,Currency)),
+  Posting(Indent,TxnFlag,Account,Amount(Number,Currency))))))
+
 # Comment lines between postings
 
 2024-01-01 *
