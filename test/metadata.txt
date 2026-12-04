@@ -72,3 +72,19 @@ File(DatedDirective(Date,Open(open,Account,Currency,MetadataBlock(
 File(DatedDirective(Date,Open(open,Account,Currency,MetadataBlock(
   DirectiveMetadata(Indent,MetadataKey,":",Tag)))))
 
+
+# Metadata keys that are also keywords
+
+2024-01-01 open Assets:Bank
+  open: TRUE
+  note: "x"
+  price: 1
+  txn: "abc"
+
+==>
+
+File(DatedDirective(Date,Open(open,Account,MetadataBlock(
+  DirectiveMetadata(Indent,MetadataKey,":",BooleanValue),
+  DirectiveMetadata(Indent,MetadataKey,":",String),
+  DirectiveMetadata(Indent,MetadataKey,":",Number),
+  DirectiveMetadata(Indent,MetadataKey,":",String)))))

@@ -234,9 +234,9 @@ OrgHeader {
   @precedence { Date, Number }
 }
 
-TxnKeyword { @specialize<identifier, "txn"> }
+TxnKeyword { @extend<identifier, "txn"> }
 
-kw<term> { @specialize[@name={term},group=Keyword]<identifier, term> }
+kw<term> { @extend[@name={term},group=Keyword]<identifier, term> }
 
 @precedence {
   arith @left
