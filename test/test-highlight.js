@@ -1,7 +1,7 @@
 import {test} from "uvu"
 import * as assert from "uvu/assert"
 import {tags} from "@lezer/highlight"
-import {beancountHighlighting} from "../src/highlight.js"
+import {beancountHighlighting} from "../src/props.js"
 
 test("all highlight tags should be valid @lezer/highlight tags", () => {
   assert.ok(beancountHighlighting, "beancountHighlighting should be defined")
@@ -9,7 +9,7 @@ test("all highlight tags should be valid @lezer/highlight tags", () => {
 })
 
 test("verify standard tags exist in @lezer/highlight", () => {
-  // These are all the tags we have defined in highlight.js
+  // These are all the tags we have defined in props.js
   const usedTags = [
     tags.lineComment,
     tags.string,

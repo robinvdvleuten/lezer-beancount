@@ -244,6 +244,6 @@ kw<term> { @specialize[@name={term},group=Keyword]<identifier, term> }
 
 @skip { space | newline | LineComment }
 
-@external propSource beancountHighlighting from "./highlight.js"
-@external propSource beancountFolding from "./highlight.js"
-@external propSource beancountIndentation from "./highlight.js"
+@external propSource beancountHighlighting from "./props.js"
+@external propSource beancountFolding from "./props.js"
+@external propSource beancountIndentation from "./props.js"
