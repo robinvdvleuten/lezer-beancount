@@ -1,0 +1,2 @@
+# go-beancount's fixtures, byte for byte: some hold \r on purpose.
+test/corpus/** -text linguist-vendored

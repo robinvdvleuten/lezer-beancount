@@ -18,7 +18,8 @@
     "build": "rollup -c",
     "prepare": "npm run build",
     "pretest": "npm run build",
-    "test": "uvu test"
+    "test": "uvu test",
+    "sync-corpus": "cd scripts/corpus && go run . ../../test/corpus"
   },
   "devDependencies": {
     "@codemirror/language": "^6.10.0",

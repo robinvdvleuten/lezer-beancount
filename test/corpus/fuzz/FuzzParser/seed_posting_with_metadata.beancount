@@ -1,0 +1,4 @@
+2014-05-05 * "Transaction"
+  Assets:Checking 100 USD
+    narration: "Check #123"
+  Expenses:Food 50 USD

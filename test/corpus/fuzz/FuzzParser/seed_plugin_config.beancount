@@ -1,0 +1,1 @@
+plugin "beancount.plugins.check_average_cost" "{\"threshold\": 0.01}"

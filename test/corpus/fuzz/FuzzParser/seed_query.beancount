@@ -1,0 +1,1 @@
+2014-07-09 query "cash" "SELECT * FROM accounts WHERE account ~ 'Cash'"
