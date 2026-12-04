@@ -21,10 +21,8 @@ export const beancountHighlighting = styleTags({
   Keyword: t.keyword,
 
   MetadataKey: t.propertyName,
-  identifier: t.name,
 
   ArithOp: t.arithmeticOperator,
-  PriceOp: t.operator,
   "~": t.operator,
 
   LotLabel: t.special(t.operator),
@@ -36,7 +34,6 @@ export const beancountHighlighting = styleTags({
   ":": t.punctuation,
   "@ @@": t.operator,
 
-  OrgHeader: t.heading,
   OrgMarker: t.heading,
 });
 
