@@ -212,8 +212,6 @@ OrgHeader {
 
   BooleanValue { "TRUE" | "FALSE" }
 
-  TxnKeyword { "txn" }
-
   ArithOp { "+" | "-" | "/" | "*" }
 
   OrgMarker[isolate] { "*"+ $[ \t] ![\n]* }
@@ -224,18 +222,19 @@ OrgHeader {
 
   newline { $[\n\r]+ }
 
-  Indent { $[\n\r]+ $[ \t]+ }
+  Indent { newline space }
 
   ArithMult { "*" }
 
   "{" "}" "{{" "}}" "(" ")" "," ":" "~" "@" "@@"
 
   @precedence { Account, BooleanValue, TxnFlag, Currency }
-  @precedence { TxnKeyword, identifier }
   @precedence { "}}", "}" }
   @precedence { Indent, newline, space }
   @precedence { Date, Number }
 }
+
+TxnKeyword { @specialize<identifier, "txn"> }
 
 kw<term> { @specialize[@name={term}]<identifier, term> }
 
