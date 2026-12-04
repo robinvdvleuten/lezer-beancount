@@ -180,6 +180,8 @@ OrgHeader {
   OrgMarker
 }
 
+@external tokens indent from "./tokens.js" { Indent }
+
 @tokens {
   Date { @digit @digit @digit @digit "-" @digit @digit "-" @digit @digit }
 
@@ -222,15 +224,12 @@ OrgHeader {
 
   newline { $[\n\r]+ }
 
-  Indent { newline space }
-
   ArithMult { "*" }
 
   "{" "}" "{{" "}}" "(" ")" "," ":" "~" "@" "@@"
 
   @precedence { Account, BooleanValue, TxnFlag, Currency }
   @precedence { "}}", "}" }
-  @precedence { Indent, newline, space }
   @precedence { Date, Number }
 }
 

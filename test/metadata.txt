@@ -88,3 +88,14 @@ File(DatedDirective(Date,Open(open,Account,MetadataBlock(
   DirectiveMetadata(Indent,MetadataKey,":",String),
   DirectiveMetadata(Indent,MetadataKey,":",Number),
   DirectiveMetadata(Indent,MetadataKey,":",String)))))
+
+# Comment line before metadata
+
+2024-01-01 open Assets:Bank
+  ; the account I use most
+  category: "savings"
+
+==>
+
+File(DatedDirective(Date,Open(open,Account,LineComment,MetadataBlock(
+  DirectiveMetadata(Indent,MetadataKey,":",String)))))

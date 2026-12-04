@@ -37,9 +37,13 @@ export const beancountHighlighting = styleTags({
   OrgMarker: t.heading,
 });
 
-// The block starts at the newline that ends its directive's first line.
+// Fold from the end of the header line, so comment lines above the first
+// posting or metadata line fold too.
 export const beancountFolding = foldNodeProp.add({
-  "PostingBlock MetadataBlock": node => ({ from: node.from, to: node.to }),
+  DatedDirective: (node, state) => {
+    let from = state.doc.lineAt(node.from).to;
+    return from < node.to ? { from, to: node.to } : null;
+  },
 });
 
 export const beancountIndentation = indentNodeProp.add({

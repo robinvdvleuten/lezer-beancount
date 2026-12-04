@@ -118,3 +118,36 @@ File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
   Posting(Indent,Account,Amount(Number,Currency),Tag),
   Posting(Indent,Account)))))
 
+
+# Comment lines between postings
+
+2024-01-01 *
+  ; first
+  Assets:Bank -10 USD
+  ; between
+  Expenses:Food
+  ; last
+2024-01-02 close Assets:Bank
+
+==>
+
+File(
+  DatedDirective(Date,Transaction(TxnFlag,LineComment,PostingBlock(
+    Posting(Indent,Account,Amount(Number,Currency)),
+    LineComment,
+    Posting(Indent,Account)))),
+  LineComment,
+  DatedDirective(Date,Close(close,Account)))
+
+# Whitespace-only line between postings
+
+2024-01-01 *
+  Assets:Bank -10 USD
+    
+  Expenses:Food
+
+==>
+
+File(DatedDirective(Date,Transaction(TxnFlag,PostingBlock(
+  Posting(Indent,Account,Amount(Number,Currency)),
+  Posting(Indent,Account)))))

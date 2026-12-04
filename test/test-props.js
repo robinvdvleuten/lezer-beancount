@@ -86,6 +86,11 @@ test("a directive folds its metadata into the header line", () => {
   assert.is(foldedText(doc, 1), `\n  name: "Test Account"`)
 })
 
+test("comment lines above the first indented line fold with it", () => {
+  let doc = `2024-01-01 * "Test"\n  ; why\n  Assets:Bank 100 USD`
+  assert.is(foldedText(doc, 1), "\n  ; why\n  Assets:Bank 100 USD")
+})
+
 function indentOfNewLineAfter(doc, lineNumber) {
   let pos = editor(doc).doc.line(lineNumber).to
   return getIndentation(editor(doc.slice(0, pos) + "\n" + doc.slice(pos)), pos + 1)
