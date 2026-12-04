@@ -1,7 +1,7 @@
-import {nodeResolve} from "@rollup/plugin-node-resolve"
+import {lezer} from "@lezer/generator/rollup"
 
 export default {
-  input: "./src/parser.js",
+  input: "./src/beancount.grammar",
   output: [{
     format: "cjs",
     file: "./dist/index.cjs"
@@ -9,8 +9,6 @@ export default {
     format: "es",
     file: "./dist/index.js"
   }],
-  external(id) { return !/^[\.\/]/.test(id) },
-  plugins: [
-    nodeResolve()
-  ]
+  external(id) { return !/^[\.\/]/.test(id) && !/\.grammar$/.test(id) },
+  plugins: [lezer()]
 }

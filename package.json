@@ -15,7 +15,7 @@
     "default": "./dist/index.js"
   },
   "scripts": {
-    "build": "lezer-generator src/beancount.grammar -o src/parser && rollup -c",
+    "build": "rollup -c",
     "test": "uvu test"
   },
   "devDependencies": {
@@ -23,7 +23,6 @@
     "@lezer/generator": "^1.8.0",
     "@lezer/highlight": "^1.2.0",
     "@lezer/lr": "^1.4.0",
-    "@rollup/plugin-node-resolve": "^15.2.3",
     "rollup": "^4.53.3",
     "uvu": "^0.5.6"
   },
