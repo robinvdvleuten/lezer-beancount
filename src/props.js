@@ -1,5 +1,5 @@
 import { styleTags, tags as t } from "@lezer/highlight";
-import { foldNodeProp, foldInside, indentNodeProp } from "@codemirror/language";
+import { foldNodeProp, indentNodeProp } from "@codemirror/language";
 
 export const beancountHighlighting = styleTags({
   LineComment: t.lineComment,
@@ -37,9 +37,9 @@ export const beancountHighlighting = styleTags({
   OrgMarker: t.heading,
 });
 
+// The block starts at the newline that ends its directive's first line.
 export const beancountFolding = foldNodeProp.add({
-  PostingBlock: foldInside,
-  MetadataBlock: foldInside,
+  "PostingBlock MetadataBlock": node => ({ from: node.from, to: node.to }),
 });
 
 export const beancountIndentation = indentNodeProp.add({

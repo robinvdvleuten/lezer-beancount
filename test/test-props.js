@@ -1,7 +1,7 @@
 import {test} from "uvu"
 import * as assert from "uvu/assert"
 import {highlightTree, tagHighlighter, tags as t} from "@lezer/highlight"
-import {LRLanguage, getIndentation} from "@codemirror/language"
+import {LRLanguage, foldable, getIndentation} from "@codemirror/language"
 import {EditorState} from "@codemirror/state"
 import {parser} from "../dist/index.js"
 
@@ -67,6 +67,23 @@ test("a transaction is highlighted by token kind", () => {
     "2024-01-01:literal", "balance:keyword", "Assets:Cash:account", "1:number", "~:operator",
     "0.01:number", "USD:unit",
   ])
+})
+
+function foldedText(doc, lineNumber) {
+  let state = editor(doc), line = state.doc.line(lineNumber)
+  let range = foldable(state, line.from, line.to)
+  return range && doc.slice(range.from, range.to)
+}
+
+test("a transaction folds its postings into the header line", () => {
+  let doc = `2024-01-01 * "Test"\n  Assets:Bank 100 USD\n  Expenses:Food\n2024-01-02 * "Next"`
+  assert.is(foldedText(doc, 1), "\n  Assets:Bank 100 USD\n  Expenses:Food")
+  assert.is(foldedText(doc, 2), null)
+})
+
+test("a directive folds its metadata into the header line", () => {
+  let doc = `2024-01-01 open Assets:Bank USD\n  name: "Test Account"`
+  assert.is(foldedText(doc, 1), `\n  name: "Test Account"`)
 })
 
 function indentOfNewLineAfter(doc, lineNumber) {
