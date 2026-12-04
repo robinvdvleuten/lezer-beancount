@@ -39,7 +39,7 @@ Posting {
   Indent Account postingAmount? tagsLinks?
 }
 
-TransactionMetadata { Indent MetadataKey ":" metadataValue }
+TransactionMetadata { metadataLine }
 
 postingAmount { Amount CostSpec? PriceAnnotation? }
 
@@ -132,7 +132,7 @@ customValue {
 }
 
 MetadataBlock { DirectiveMetadata+ }
-DirectiveMetadata { Indent MetadataKey ":" metadataValue }
+DirectiveMetadata { metadataLine }
 
 UndatedDirective {
   Option |
@@ -161,6 +161,8 @@ Pushtag {
 Poptag {
   kw<"poptag"> Tag
 }
+
+metadataLine { Indent MetadataKey ":" metadataValue }
 
 MetadataKey { identifier }
 
