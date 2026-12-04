@@ -26,7 +26,7 @@ export const beancountHighlighting = styleTags({
   "~": t.operator,
 
   LotLabel: t.special(t.operator),
-  CostMerge: t.special(t.operator),
+  ArithMult: t.special(t.operator),
 
   "{ } {{ }}": t.brace,
   "( )": t.paren,

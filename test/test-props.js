@@ -61,7 +61,7 @@ test("a transaction is highlighted by token kind", () => {
     ",:separator", "#:special", "}:brace", "@@:operator", "(:paren", "1:number", "+:arith",
     "2:number", "):paren", "EUR:unit", "; note:comment",
     "key:property", "::punctuation", "TRUE:bool",
-    "Assets:Stock:account", "1:number", "HOOL:unit", "{:brace", "}:brace", "@:operator",
+    "Assets:Stock:account", "1:number", "HOOL:unit", "{:brace", "*:special", "}:brace", "@:operator",
     "2:number", "USD:unit",
     "2024-01-01:literal", "txn:modifier",
     "2024-01-01:literal", "balance:keyword", "Assets:Cash:account", "1:number", "~:operator",
