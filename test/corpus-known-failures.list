@@ -34,13 +34,13 @@ compliance/query/units_missing_price_same_currency.beancount
 compliance/total_price_without_units_two_currencies.fail.beancount
 
 # Options change what is valid: the names of the account roots, and the
-# deprecated "|" between payee and narration.
+# deprecated "|" between payee and narration. The grammar takes any
+# capitalised root, as options may rename them all.
 compliance/account_past_header_line.fail.beancount
 compliance/account_root_each_use.fail.beancount
+compliance/account_root_no_type.fail.beancount
 compliance/account_root_option_order.fail.beancount
-compliance/account_root_renamed.pass.beancount
 compliance/pipe_separator_allowed.fail.beancount
-compliance/root_account_options_invalid.fail.beancount
 
 # Error recovery. Beancount drops the rest of a broken directive and holds
 # back errors close after another one; lezer recovers token by token, so it

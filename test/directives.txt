@@ -14,6 +14,15 @@ File(DatedDirective(Date,Open(open,Account,Currency)))
 
 File(DatedDirective(Date,Open(open,Account,Currency,Currency)))
 
+# Open with a renamed root
+
+option "name_assets" "Activa"
+2024-01-01 open Activa:Bank
+
+==>
+
+File(UndatedDirective(Option(option,String,String)),DatedDirective(Date,Open(open,Account)))
+
 # Close directive
 
 2024-12-31 close Assets:Bank

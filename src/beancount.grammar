@@ -238,8 +238,9 @@ OrgHeader {
 
   nonAscii { $[\u{80}-\u{10ffff}] }
 
+  // Any capitalised root: options such as name_assets rename the five.
   Account {
-    ("Assets" | "Liabilities" | "Equity" | "Income" | "Expenses")
+    ($[A-Z] | nonAscii) ($[A-Za-z0-9\-] | nonAscii)*
     (":" accountSegment)+
   }
   accountSegment { ($[A-Z0-9] | nonAscii) ($[A-Za-z0-9\-] | nonAscii)* }
